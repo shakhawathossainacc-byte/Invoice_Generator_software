@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDS &amp; VDS Calculator | M A Fazal &amp; Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E2A4E; --ink-2:#143a66; --bg:#EEF2F6; --panel:#ffffff;
+    --brass:#B08400; --brass-lt:#D4AF37; --green:#0f5f53; --green-bg:#e7f3f0;
+    --red:#b3261e; --red-bg:#fbeceb; --muted:#5b6776; --line:#dde4ec;
+    --text:#1f2a37; --shadow:0 1px 2px rgba(14,42,78,.06),0 8px 24px rgba(14,42,78,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--text); background:var(--bg);
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  .muted{color:var(--muted)}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+  .item-card{border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-top:12px;background:#fcfdfe}
+  .item-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .item-no{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+  .item-del{border:1px solid var(--line);background:#fff;color:var(--red);font-size:12px;font-weight:600;border-radius:8px;padding:5px 11px;cursor:pointer}
+  .item-del:hover{background:var(--red-bg);border-color:var(--red)}
+  .item-card .field{margin-top:10px}
+  .item-card .field:first-of-type{margin-top:0}
+  .item-card label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .item-card input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--text)}
+  .item-card select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:#fff;color:var(--text)}
+  .item-card input:focus,.item-card select:focus{outline:none;border-color:var(--ink-2);box-shadow:0 0 0 3px rgba(20,58,102,.12)}
+  .item-card input.num{text-align:right}
+  .item-refs{margin-top:9px;font-size:11px;color:var(--muted);font-style:italic}
+  .item-sum{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .item-sum b{color:var(--ink);font-weight:600}
+  .v-items{padding:10px 20px 0}
+  .v-item{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--text);padding:2px 0}
+  .v-item .num{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .v-item.muted span{color:var(--muted)}
+  @media (max-width:560px){ .grid4{grid-template-columns:1fr 1fr} .grid3{grid-template-columns:1fr 1fr} }
+  a{color:var(--ink-2)}
+  h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--ink);margin:0;line-height:1.2}
+  button{font-family:inherit}
+  .hidden{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 22px;background:var(--ink);color:#fff;
+    position:sticky;top:0;z-index:30;flex-wrap:wrap;
+  }
+  .brandmark{display:flex;align-items:center;gap:13px;min-width:0}
+  .seal{
+    width:42px;height:42px;border-radius:50%;flex:0 0 auto;
+    background:radial-gradient(circle at 32% 28%,var(--brass-lt),var(--brass));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Serif 4',serif;font-weight:700;color:#3a2c00;font-size:17px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.25);
+  }
+  .brandmark .ttl{font-family:'Source Serif 4',serif;font-weight:600;color:#fff;font-size:16px;line-height:1.15}
+  .brandmark .sub{font-size:11.5px;color:#b9c8db;letter-spacing:.02em}
+  .userchip{display:flex;align-items:center;gap:12px;font-size:13px;color:#dbe5f1}
+  .userchip .who{text-align:right;line-height:1.2}
+  .userchip .who b{color:#fff;font-weight:600}
+  .userchip .role{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:#3a2c00;
+    background:var(--brass-lt);padding:2px 8px;border-radius:20px;font-weight:700;display:inline-block;margin-top:2px;
+  }
+  .btn-ghost{
+    background:transparent;border:1px solid rgba(255,255,255,.32);color:#fff;
+    padding:7px 13px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 10px}
+  .auth-wrap{max-width:560px;margin:0 auto;padding:40px 20px 10px}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:26px}
+  .auth-head{padding:26px 26px 0}
+  .auth-head .step{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+  .auth-head h2{font-size:23px;margin-top:6px}
+  .auth-head p{color:var(--muted);font-size:14px;margin:8px 0 0}
+
+  /* ---------- forms ---------- */
+  .field{margin-top:16px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .field .hint{font-weight:400;color:var(--muted);font-size:12px}
+  input[type=text],input[type=email],input[type=tel],input[type=password],input[type=number],select,textarea{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;
+    font-family:inherit;font-size:14.5px;color:var(--text);background:#fcfdfe;transition:border .15s,box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink-2);box-shadow:0 0 0 3px rgba(20,58,102,.12);background:#fff}
+  textarea{resize:vertical;min-height:62px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--ink);color:#fff;border:none;padding:12px 18px;border-radius:10px;
+    font-size:14.5px;font-weight:600;cursor:pointer;transition:background .15s,transform .05s;
+  }
+  .btn:hover{background:var(--ink-2)}
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .btn-green{background:var(--green)}
+  .btn-green:hover{background:#0c4d44}
+  .btn-block{width:100%;margin-top:20px}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:9px}
+  .btn-link{background:none;border:none;color:var(--ink-2);cursor:pointer;font-size:13.5px;font-weight:600;padding:4px;text-decoration:underline}
+
+  .alt-line{text-align:center;margin-top:18px;font-size:13.5px;color:var(--muted)}
+
+  /* ---------- alerts ---------- */
+  .alert{padding:11px 14px;border-radius:10px;font-size:13.5px;margin-top:16px;display:none}
+  .alert.show{display:block}
+  .alert.err{background:var(--red-bg);color:#7d1f19;border:1px solid #f0c5c1}
+  .alert.ok{background:var(--green-bg);color:#0b4e44;border:1px solid #b9ddd5}
+  .alert.info{background:#eaf1fb;color:#234d83;border:1px solid #c9dbf3}
+
+  /* ---------- code input ---------- */
+  .code-in{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+  .tab{
+    background:none;border:none;padding:11px 16px;cursor:pointer;font-size:14px;font-weight:600;
+    color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0;
+  }
+  .tab:hover{color:var(--ink);background:#f4f7fb}
+  .tab.active{color:var(--ink);border-bottom-color:var(--brass)}
+
+  /* ---------- calculator split ---------- */
+  .calc-grid{display:grid;grid-template-columns:1fr 420px;gap:22px;align-items:start}
+  @media(max-width:920px){.calc-grid{grid-template-columns:1fr}}
+  .section-title{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--brass);margin:22px 0 2px}
+  .section-title:first-child{margin-top:0}
+
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f4f7fb}
+  .seg button{background:none;border:none;padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--ink);color:#fff}
+
+  .rate-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:6px}
+  @media(max-width:560px){.rate-trio{grid-template-columns:1fr}}
+  .rate-box{background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:12px}
+  .rate-box label{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  .rate-box .suffix{position:relative}
+  .rate-box .suffix:after{content:"%";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-weight:600}
+  .rate-box input{padding-right:26px;font-weight:600}
+
+  .note-sm{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* ---------- voucher preview ---------- */
+  .voucher-sticky{position:sticky;top:92px}
+  .voucher{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .v-head{padding:18px 20px 16px;border-bottom:1px solid var(--line);position:relative}
+  .v-head .firm{font-family:'Source Serif 4',serif;font-weight:700;color:var(--ink);font-size:16px}
+  .v-head .doc{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:700;margin-top:3px}
+  .v-head .meta{font-size:11.5px;color:var(--muted);margin-top:8px}
+  .v-rows{padding:8px 20px 4px}
+  .v-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed #e7edf4;font-size:13.5px;gap:12px}
+  .v-row:last-child{border-bottom:none}
+  .v-row .lbl{color:var(--muted)}
+  .v-row .val{font-variant-numeric:tabular-nums;font-weight:600;color:var(--text);white-space:nowrap}
+  .v-row.minus .val{color:var(--red)}
+  .v-row.sub .lbl,.v-row.sub .val{color:var(--ink);font-weight:700}
+  .v-net{
+    margin:6px 20px 0;padding:16px 18px;border-top:2px solid var(--ink);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+  }
+  .v-net .lbl{font-family:'Source Serif 4',serif;font-size:15px;font-weight:700;color:var(--ink)}
+  .net-seal{
+    flex:0 0 auto;text-align:center;color:#3a2c00;
+    background:radial-gradient(circle at 30% 26%,var(--brass-lt),var(--brass));
+    border-radius:12px;padding:10px 16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);
+    min-width:140px;
+  }
+  .net-seal .amt{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;line-height:1.1}
+  .net-seal .cur{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.8}
+  .v-words{padding:4px 20px 16px;font-size:11.5px;color:var(--muted);font-style:italic}
+  .v-foot{background:#f7f9fc;border-top:1px solid var(--line);padding:11px 20px;font-size:10.5px;color:var(--muted);text-align:center}
+
+  /* ---------- tables ---------- */
+  .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{padding-left:36px}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+  thead th{
+    background:var(--ink);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:12px;
+    letter-spacing:.02em;position:sticky;top:0;white-space:nowrap;
+  }
+  tbody td{padding:9px 12px;border-bottom:1px solid #eef2f7;vertical-align:top}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:hover{background:#eef4fb}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px}
+  .pill.y{background:var(--green-bg);color:var(--green)}
+  .pill.n{background:#f0f1f3;color:var(--muted)}
+  .ref-cell{color:var(--muted);font-size:12px}
+
+  .ref-card{border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:10px;background:#fbfcfe}
+  .ref-card .area{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brass)}
+  .ref-card .ref{font-weight:700;color:var(--ink);margin:3px 0 4px;font-size:14px}
+  .ref-card .detail{font-size:13px;color:var(--text)}
+  .ref-card .src{font-size:11.5px;color:var(--muted);margin-top:5px}
+
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+
+  /* ---------- global footer ---------- */
+  .gfoot{
+    text-align:center;padding:22px 20px 30px;color:var(--muted);font-size:12.5px;line-height:1.6;
+  }
+  .gfoot .credit{font-weight:600;color:var(--ink)}
+  .gfoot a{color:var(--ink-2);font-weight:600}
+  .rate-banner{
+    background:#fff7e6;border:1px solid #f0dca8;color:#7a5b00;border-radius:10px;
+    padding:10px 14px;font-size:12.5px;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start;
+  }
+  .rate-banner b{color:#634a00}
+
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+  .kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .kpi{flex:1;min-width:120px;background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:13px 15px}
+  .kpi .k{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:3px}
+</style>
+</head>
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<div class="topbar" id="topbar">
+  <div class="brandmark">
+    <div class="seal">MF</div>
+    <div>
+      <div class="ttl" id="tbFirm">M A Fazal &amp; Co.</div>
+      <div class="sub" id="tbApp">TDS &amp; VDS Calculator and Invoice Generator</div>
+    </div>
+  </div>
+  <div class="userchip hidden" id="userChip">
+    <div class="who">
+      <b id="ucName">&nbsp;</b><br>
+      <span class="role" id="ucRole">Participant</span>
+    </div>
+    <button class="btn-ghost" id="btnLogout" type="button">Sign out</button>
+  </div>
+</div>
+
+<!-- ===================== AUTH: REGISTER ===================== -->
+<div class="auth-wrap" id="screen-register">
+  <div class="card">
+    <div class="auth-head">
+      <div class="step">Create your account</div>
+      <h2>Register to use the calculator</h2>
+      <p>Fill in your details and choose a password. Depending on settings, you may receive a confirmation email before your first sign-in.</p>
+    </div>
+    <div class="card-pad" style="padding-top:6px">
+      <div class="alert err" id="regErr"></div>
+      <div class="alert ok" id="regOk"></div>
+      <div class="field">
+        <label>Full name</label>
+        <input type="text" id="regName" placeholder="e.g. Md. Karim Uddin" autocomplete="name">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Company / Organisation</label>
+          <input type="text" id="regCompany" placeholder="Company name" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label>Designation</label>
+          <input type="text" id="regDesignation" placeholder="e.g. Manager, Finance" autocomplete="organization-title">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" id="regEmail" placeholder="you@company.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Phone number</label>
+          <input type="tel" id="regPhone" placeholder="01XXXXXXXXX" autocomplete="tel">
+        </div>
+      </div>
+      <div class="field">
+        <label>Industry / Sector <span class="hint">(optional)</span></label>
+        <input type="text" id="regIndustry" placeholder="e.g. RMG, Banking, Pharmaceuticals">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPass1" placeholder="At least 8 characters" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <input type="password" id="regPass2" placeholder="Re-enter password" autocomplete="new-password">
+        </div>
+      </div>
+      <button class="btn btn-block" id="btnRegister" type="button">Create account</button>
+      <div class="alt-line">Already have an account? <button class="btn-link" id="goLoginFromReg" type="button">Sign in</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== AUTH: LOGIN ===================== -->
+<div class="auth-wrap hidden" id="screen-login">
+  <div class="card">
+    <div class="auth-head">
+      <div class="step">Welcome back</div>
+      <h2>Sign in</h2>
+      <p>Use the email and password you registered with.</p>
+    </div>
+    <div class="card-pad" style="padding-top:6px">
+      <div class="alert err" id="loginErr"></div>
+      <div class="alert info" id="loginInfo"></div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Your password" autocomplete="current-password">
+      </div>
+      <button class="btn btn-block" id="btnLogin" type="button">Sign in</button>
+      <div class="alt-line">
+        <button class="btn-link" id="btnForgot" type="button">Forgot password?</button>
+        &nbsp;&middot;&nbsp; New here? <button class="btn-link" id="goRegister" type="button">Create an account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== AUTH: RESET PASSWORD (recovery link) ===================== -->
+<div class="auth-wrap hidden" id="screen-reset">
+  <div class="card">
+    <div class="auth-head">
+      <div class="step">Reset your password</div>
+      <h2>Choose a new password</h2>
+      <p>You arrived from a password-reset link. Set a new password to continue.</p>
+    </div>
+    <div class="card-pad" style="padding-top:6px">
+      <div class="alert err" id="rsErr"></div>
+      <div class="field">
+        <label>New password</label>
+        <input type="password" id="rsPass1" placeholder="At least 8 characters" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label>Confirm new password</label>
+        <input type="password" id="rsPass2" placeholder="Re-enter password" autocomplete="new-password">
+      </div>
+      <button class="btn btn-block" id="btnResetPass" type="button">Save new password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div class="wrap hidden" id="screen-app">
+
+  <div class="rate-banner" id="profileBanner" style="background:#eef4ff;border-color:#c9dbf3;color:#234d83;display:none">
+    <span>&#9432;</span>
+    <span>Your company information is incomplete. Add your logo, BIN, TIN, bank and MFS details so they appear on every Mushak 6.3 invoice. <button class="btn-link" id="goProfile" type="button" style="color:#1b3a66">Complete it now</button></span>
+  </div>
+
+  <div class="rate-banner">
+    <span>&#9888;</span>
+    <span><b>Rates as configured:</b> <span id="rateAsOf">FY 2025-26</span>. The rate tables in your Supabase database are the source of truth this tool reads. Review them against the live NBR SRO before filing. Every percentage below stays editable, so you can override any figure for a specific transaction.</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="calc" type="button">Calculator &amp; Invoice</button>
+    <button class="tab" data-tab="profile" type="button">My Information</button>
+    <button class="tab" data-tab="tds" type="button">TDS rate chart</button>
+    <button class="tab" data-tab="vds" type="button">VDS rate chart</button>
+    <button class="tab" data-tab="invoices" type="button">My Invoices</button>
+    <button class="tab" data-tab="refs" type="button">Legal references</button>
+    <button class="tab" data-tab="settings" type="button">Settings</button>
+    <button class="tab hidden" data-tab="users" id="tabUsers" type="button">Users</button>
+  </div>
+
+  <!-- ----- TAB: CALCULATOR ----- -->
+  <div class="tab-panel" id="panel-calc">
+    <div class="calc-grid">
+
+      <!-- LEFT: inputs -->
+      <div class="card card-pad">
+        <div class="alert err" id="calcErr"></div>
+        <div class="alert ok" id="calcOk"></div>
+
+        <div class="section-title">1. Line items</div>
+        <div class="note-sm">Pick each item's VAT / service rate and TDS head from the rate sheets; the rate boxes fill in and remain editable. The <b>VAT basis</b> and <b>Tax basis</b> only affect how the value is worked out from the amount you enter: VAT basis sets whether that amount is before VAT (VAT added) or already includes VAT (VAT extracted); Tax basis sets whether tax is already inside the amount (Including Tax) or added on top so the value is grossed up and the supplier keeps the amount entered (Excluding Tax). However the printed bill is always the same standard format: value (inclusive of tax where grossed up), plus VAT, then VAT and income tax are deducted at source as VDS and TDS to arrive at the net payable.</div>
+
+        <div id="itemsBody"></div>
+        <button class="btn btn-sm" id="btnAddItem" type="button" style="margin-top:12px">+ Add item</button>
+
+        <div class="section-title">2. Client (buyer) details</div>
+        <div class="field" id="clientPickWrap" style="display:none">
+          <label>Saved buyer <span class="hint">(reuse a previous buyer)</span></label>
+          <select id="clientPick"><option value="">New buyer…</option></select>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>Client / party name</label>
+            <input type="text" id="clientName" placeholder="Who the invoice is for">
+          </div>
+          <div class="field">
+            <label>Client address <span class="hint">(optional)</span></label>
+            <input type="text" id="clientAddress" placeholder="Address">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label>Client BIN <span class="hint">(if VAT-registered)</span></label>
+            <input type="text" id="clientBIN" placeholder="Buyer's BIN">
+          </div>
+          <div class="field">
+            <label>Client TIN <span class="hint">(optional)</span></label>
+            <input type="text" id="clientTIN" placeholder="Buyer's TIN">
+          </div>
+        </div>
+
+        <div class="section-title">3. Before you generate</div>
+        <div class="field" style="margin-top:8px">
+          <label>How should the invoice be printed?</label>
+          <div class="seg" id="logoSeg" style="display:flex">
+            <button data-logo="logo" class="on" type="button">With my logo</button>
+            <button data-logo="letterhead" type="button">On my letterhead</button>
+          </div>
+          <div class="note-sm" id="logoNote">"With my logo" places your saved logo and company details at the top. "On my letterhead" leaves blank space at the top for your pre-printed letterhead, and still prints your BIN and TIN.</div>
+        </div>
+
+        <button class="btn btn-green btn-block" id="btnGenerate" type="button">Generate Mushak 6.3 invoice (PDF)</button>
+        <div class="note-sm" style="text-align:center">The invoice opens in a print-ready window. Choose "Save as PDF" in the print dialog to keep a copy. A record is saved to your account and listed under My Invoices.</div>
+      </div>
+
+      <!-- RIGHT: live voucher preview -->
+      <div class="voucher-sticky">
+        <div class="voucher" id="voucher">
+          <div class="v-head">
+            <div style="position:absolute;top:14px;right:16px;text-align:right;font-size:9.5px;color:var(--brass);font-weight:700;line-height:1.2">MUSHAK-6.3<br><span style="color:var(--muted);font-weight:500;font-size:8.5px">Rule 40</span></div>
+            <div class="firm" id="vFirm">Your company</div>
+            <div class="doc">Tax Invoice &middot; Mushak 6.3</div>
+            <div class="meta">Bill to: <b id="vParty">Party name</b> <span id="vPartyBin" class="muted"></span></div>
+          </div>
+          <div class="v-items" id="vItems"></div>
+          <div class="v-rows" id="vRows">
+            <div class="v-row"><span class="lbl">Total taxable value</span><span class="val num" id="vBase">0.00</span></div>
+            <div class="v-row" id="vSdRow"><span class="lbl">Add: Supplementary Duty</span><span class="val num" id="vSd">0.00</span></div>
+            <div class="v-row" id="vVatRow"><span class="lbl">Add: VAT</span><span class="val num" id="vVat">0.00</span></div>
+            <div class="v-row sub"><span class="lbl">Invoice gross</span><span class="val num" id="vGross">0.00</span></div>
+            <div class="v-row minus" id="vVdsRow"><span class="lbl">Less: VDS <span id="vVdsPct"></span></span><span class="val num" id="vVds">0.00</span></div>
+            <div class="v-row minus" id="vTdsRow"><span class="lbl">Less: TDS <span id="vTdsPct"></span></span><span class="val num" id="vTds">0.00</span></div>
+          </div>
+          <div class="v-net">
+            <span class="lbl">Net payable to supplier</span>
+            <span class="net-seal"><span class="cur">BDT</span><div class="amt num" id="vNet">0.00</div></span>
+          </div>
+          <div class="v-words" id="vWords">Amount in words appears here.</div>
+          <div class="v-foot">Developed by Md. Shakhawat Hossain FCA &middot; mafazal.com/shakhawat</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ----- TAB: MY INFORMATION (company setup) ----- -->
+  <div class="tab-panel hidden" id="panel-profile">
+    <div class="card card-pad">
+      <h3 style="font-size:17px;margin-bottom:4px">Your company information</h3>
+      <p style="color:var(--muted);font-size:13.5px;margin:0 0 8px">This is the supplier identity printed on every Mushak 6.3 invoice you issue. Set it once; you can update it any time.</p>
+      <div class="alert err" id="profErr"></div>
+      <div class="alert ok" id="profOk"></div>
+
+      <div class="section-title">Identity</div>
+      <div class="grid2">
+        <div class="field"><label>Company / business name</label><input type="text" id="pfCompany" placeholder="As it should appear on the invoice"></div>
+        <div class="field"><label>Address</label><input type="text" id="pfAddress" placeholder="Registered / business address"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>BIN <span class="hint">(Business Identification Number)</span></label><input type="text" id="pfBIN" placeholder="e.g. 0000XXXXX-0101"></div>
+        <div class="field"><label>TIN <span class="hint">(Taxpayer's Identification Number)</span></label><input type="text" id="pfTIN" placeholder="12-digit e-TIN"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Contact phone</label><input type="tel" id="pfPhone" placeholder="Invoice contact number"></div>
+        <div class="field"><label>Contact email</label><input type="email" id="pfEmail" placeholder="Invoice contact email"></div>
+      </div>
+
+      <div class="section-title">Logo</div>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <div id="logoPreviewWrap" style="width:96px;height:96px;border:1px dashed var(--line);border-radius:11px;display:flex;align-items:center;justify-content:center;background:#fbfcfe;overflow:hidden">
+          <span style="color:var(--muted);font-size:12px" id="logoEmpty">No logo</span>
+          <img id="logoPreview" style="max-width:100%;max-height:100%;display:none" alt="logo preview">
+        </div>
+        <div>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg,image/gif" style="font-size:13px">
+          <div class="note-sm">PNG, JPG or GIF. A square or wide logo around 300px works best. Kept small for fast invoices.</div>
+          <button class="btn-link" id="logoRemove" type="button" style="display:none;color:var(--red)">Remove logo</button>
+        </div>
+      </div>
+
+      <div class="section-title">Bank details <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)">(optional, shown on invoice)</span></div>
+      <div class="grid2">
+        <div class="field"><label>Bank name</label><input type="text" id="pfBankName" placeholder="Bank"></div>
+        <div class="field"><label>Branch</label><input type="text" id="pfBankBranch" placeholder="Branch"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Account name</label><input type="text" id="pfAcName" placeholder="Account holder name"></div>
+        <div class="field"><label>Account number</label><input type="text" id="pfAcNo" placeholder="A/C number"></div>
+      </div>
+      <div class="field"><label>Routing number <span class="hint">(optional)</span></label><input type="text" id="pfRouting" placeholder="9-digit routing number"></div>
+
+      <div class="section-title">Mobile financial service <span style="font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></div>
+      <div class="grid2">
+        <div class="field"><label>Provider</label>
+          <select id="pfMfsProvider">
+            <option value="">None</option>
+            <option>bKash</option><option>Nagad</option><option>Rocket</option><option>Upay</option><option>tap</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Account type</label>
+          <select id="pfMfsType"><option value="">-</option><option>Personal</option><option>Merchant</option><option>Agent</option></select>
+        </div>
+      </div>
+      <div class="field"><label>MFS number</label><input type="tel" id="pfMfsNumber" placeholder="e.g. 01XXXXXXXXX"></div>
+
+      <button class="btn btn-block" id="btnSaveProfile" type="button">Save company information</button>
+    </div>
+  </div>
+
+  <!-- ----- TAB: TDS ----- -->
+  <div class="tab-panel hidden" id="panel-tds">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="tdsSearch" placeholder="Search section or nature of payment…">
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="tdsTable"><thead><tr>
+        <th>Section</th><th>Nature of payment</th><th class="r">Rate</th><th>Basis</th><th>Rule / SRO reference</th><th>Notes</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <!-- ----- TAB: VDS ----- -->
+  <div class="tab-panel hidden" id="panel-vds">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="vdsSearch" placeholder="Search service code or description…">
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="vdsTable"><thead><tr>
+        <th>Code</th><th>Service description</th><th class="r">VAT / VDS</th><th>VDS applies</th><th>Reference</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <h3 style="font-size:15px;margin:24px 0 10px">VDS on supply of goods</h3>
+    <div class="table-scroll">
+      <table id="goodsTable"><thead><tr>
+        <th>Supplier type</th><th>VAT on invoice</th><th>Mushak 6.3</th><th>VDS required</th><th class="r">VDS rate</th><th>Reference</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <!-- ----- TAB: MY INVOICES ----- -->
+  <div class="tab-panel hidden" id="panel-invoices">
+    <div class="toolbar">
+      <div style="font-size:13.5px;color:var(--muted)" id="invoicesScope"></div>
+      <button class="btn btn-sm" id="btnRefreshInvoices" type="button" style="margin-left:auto">Refresh</button>
+    </div>
+    <div id="invoicesBody"><div class="empty">Loading…</div></div>
+  </div>
+
+  <!-- ----- TAB: REFERENCES ----- -->
+  <div class="tab-panel hidden" id="panel-refs">
+    <div id="refsBody"><div class="empty">Loading…</div></div>
+  </div>
+
+  <!-- ----- TAB: USERS (admin) ----- -->
+  <div class="tab-panel hidden" id="panel-users">
+    <div class="toolbar">
+      <div style="font-size:13.5px;color:var(--muted)">Everyone who has registered. You are the Super User; all others are participants.</div>
+      <button class="btn btn-sm" id="btnRefreshUsers" type="button" style="margin-left:auto">Refresh</button>
+    </div>
+    <div id="usersBody"><div class="empty">Loading…</div></div>
+  </div>
+
+  <!-- ----- TAB: SETTINGS ----- -->
+  <div class="tab-panel hidden" id="panel-settings">
+    <div class="card card-pad" style="max-width:560px">
+      <div class="section-title">Account settings</div>
+      <div class="note-sm">Change the password you use to sign in. Passwords are managed securely by Supabase Auth and are never stored in plain text.</div>
+      <div class="alert err" id="pwErr"></div>
+      <div class="alert ok" id="pwOk"></div>
+      <div class="field"><label>Current password</label><input type="password" id="pwCurrent" autocomplete="current-password" placeholder="Your current password"></div>
+      <div class="field"><label>New password</label><input type="password" id="pwNew" autocomplete="new-password" placeholder="At least 8 characters"></div>
+      <div class="field"><label>Confirm new password</label><input type="password" id="pwConfirm" autocomplete="new-password" placeholder="Re-enter the new password"></div>
+      <button class="btn" id="btnChangePw" type="button" style="margin-top:8px">Change password</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== GLOBAL FOOTER ===================== -->
+<div class="gfoot">
+  <div class="credit">Developed by Md. Shakhawat Hossain FCA</div>
+  <div>Partner, M A Fazal &amp; Co., Chartered Accountants &middot; <a id="footUrl" href="https://mafazal.com/shakhawat/" target="_blank" rel="noopener">mafazal.com/shakhawat</a></div>
+  <div id="footBuild" class="muted" style="font-size:11px;margin-top:4px"></div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+/* ============================================================
+   1) PASTE YOUR SUPABASE PROJECT CREDENTIALS HERE
+   Find them in your Supabase dashboard under:
+   Project Settings  ->  API
+   - Project URL      -> SUPABASE_URL
+   - Project API keys -> "anon" "public" key -> SUPABASE_ANON_KEY
+   The anon key is safe to ship in the browser; Row Level
+   Security protects your data. Never paste the service_role key.
+   ============================================================ */
+const SUPABASE_URL      = 'https://manstjgkeqjkyigsemqf.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hbnN0amdrZXFqa3lpZ3NlbXFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyMzIwODYsImV4cCI6MjA5NzgwODA4Nn0.uqRLFiZHSNTqVpL78dKeam_YF0mCKlxqGX_wAofvOVg';
+
+/* ---------- app constants (printed on the invoice) ---------- */
+const APP_NAME      = 'TDS & VDS Calculator and Invoice Generator';
+const FIRM          = 'M A Fazal & Co., Chartered Accountants';
+const DEVELOPER     = 'Md. Shakhawat Hossain FCA';
+const DEVELOPER_URL = 'https://mafazal.com/shakhawat/';
+const RATE_AS_OF    = 'FY 2025-26';
+
+const CONFIGURED = SUPABASE_URL.indexOf('http') === 0 && SUPABASE_ANON_KEY.length > 20;
+const sb = CONFIGURED ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+/* ============================================================
+   App state
+   ============================================================ */
+var USER = null;          // {id,email,name,company,role}
+var RATES = {};           // {tds,vds,goods,refs,asOf}
+var PROFILE = null;       // supplier company profile
+var INVOICES = [];        // last loaded invoice rows (for reprint)
+var LOGO_STATE = 'keep';  // 'keep' | 'new' | 'remove'
+var LOGO_DATA = '';       // pending logo data-URL when LOGO_STATE === 'new'
+var APP_READY = false;    // guard against double enterApp
+
+function $(id){ return document.getElementById(id); }
+
+function alertBox(id, msg, kind){
+  var el = $(id); if(!el) return;
+  el.textContent = msg;
+  el.className = 'alert ' + (kind || 'err') + ' show';
+}
+function clearAlert(id){ var el=$(id); if(el){ el.className='alert'; el.textContent=''; } }
+function busy(btn, on, label){
+  if (on){ btn.dataset.label = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + (label||'Working…'); btn.disabled = true; }
+  else { btn.innerHTML = btn.dataset.label || label || 'Done'; btn.disabled = false; }
+}
+
+var SCREENS = ['screen-register','screen-login','screen-reset','screen-app'];
+function gotoScreen(id){
+  SCREENS.forEach(function(s){ var el=$(s); if(el) el.classList.add('hidden'); });
+  var t=$(id); if(t) t.classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+/* ---------- money helpers (match the printed bill) ---------- */
+function money(x){
+  return Number(x||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function round2(x){ return Math.round((Number(x)+Number.EPSILON)*100)/100; }
+
+/* ---------- line items: state, rendering, engine ---------- */
+var ITEMS = [];
+var defaultVat = 15, defaultSd = 0, defaultVds = 0, defaultTds = 0;
+function blankItem(){ return { desc:'', unit:'', qty:'1', unitPrice:'', sd:String(defaultSd), vat:String(defaultVat), tds:String(defaultTds), vatPick:'', tdsPick:'', tdsSection:'', tdsRef:'', vdsRef:'', vatMode:'excl', taxMode:'inc' }; }
+function escAttr(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function lineAmount(it){ return round2((Number(it.qty)||0)*(Number(it.unitPrice)||0)); }
+
+function lineCalc(it){
+  var bill=lineAmount(it);                                   // qty x unit price (net bill entered)
+  var vatRate=Number(it.vat)||0, sdRate=Number(it.sd)||0, tdsRate=Number(it.tds)||0;
+  var inclVat=(it.vatMode==='incl');
+  // Including VAT cannot combine with Excluding Tax (the bill already contains VAT), so tax is treated as included.
+  var exclTax=(it.taxMode==='exc') && !inclVat;
+  // Excluding Tax: gross the value up so the supplier nets the entered amount after TDS is withheld.
+  var taxFactor=(exclTax && tdsRate<100) ? 1/(1-tdsRate/100) : 1;
+  var baseWithSd, vat, gross;
+  if(inclVat){
+    // Entered amount already contains VAT (and SD): strip VAT, then gross up for tax.
+    baseWithSd=round2(bill/(1+vatRate/100)*taxFactor);       // value + SD
+  } else {
+    // Entered amount excludes VAT: gross up for tax, then add VAT on top.
+    baseWithSd=round2(bill*taxFactor);                       // value + SD
+  }
+  vat=round2(baseWithSd*vatRate/100);
+  gross=round2(baseWithSd+vat);
+  var value=round2(baseWithSd/(1+sdRate/100));
+  var sd=round2(baseWithSd-value);
+  var vatDed=round2(vat);                                    // VAT is deducted at source (VDS) on the standard bill
+  var tds=round2(value*tdsRate/100);                         // tax on the (grossed-up) value
+  var tdsDed=tds;                                            // tax deducted at source
+  var net=round2(gross-vatDed-tdsDed);                       // net payable to supplier after VDS and TDS
+  return { bill:bill, value:value, sd:sd, vat:vat, tds:tds, vatDed:vatDed, tdsDed:tdsDed, gross:gross, net:net };
+}
+function lineSummaryText(it){
+  var c=lineCalc(it);
+  var s='Value <b>'+money(c.value)+'</b>';
+  if(c.sd>0) s += ' + SD '+money(c.sd);
+  s += ' + VAT '+money(c.vat)+' = gross <b>'+money(c.gross)+'</b>';
+  if(c.vatDed>0) s += ' &minus; VDS '+money(c.vatDed);
+  if(c.tdsDed>0) s += ' &minus; TDS '+money(c.tdsDed);
+  s += ' = net payable <b>'+money(c.net)+'</b>';
+  return s;
+}
+
+function vatOptions(sel){
+  var goods=[15,10,7.5,5,2.4,2,0];
+  var o='<option value="">Choose VAT / service rate…</option>';
+  o+='<optgroup label="Standard VAT (goods)">';
+  goods.forEach(function(g){ var v='g:'+g; o+='<option value="'+v+'"'+(sel===v?' selected':'')+'>'+(g===15?'Standard 15%':(g===0?'0% / Exempt':g+'%'))+'</option>'; });
+  o+='</optgroup>';
+  var vds=(RATES && RATES.vds) ? RATES.vds : [];
+  if(vds.length){
+    o+='<optgroup label="Services (sets VAT &amp; VDS)">';
+    vds.forEach(function(row, idx){
+      var desc=row['Service Description']||row['Service Code']||('Service '+(idx+1));
+      var rate=row['VAT / VDS Rate (%)'];
+      var v='s:'+idx;
+      o+='<option value="'+v+'"'+(sel===v?' selected':'')+'>'+escAttr(desc)+(rate!==''&&rate!=null?' ('+rate+'%)':'')+'</option>';
+    });
+    o+='</optgroup>';
+  }
+  return o;
+}
+function tdsOptions(sel){
+  var o='<option value="">Choose TDS head…</option><option value="__none"'+(sel==='__none'?' selected':'')+'>No TDS</option>';
+  var tds=(RATES && RATES.tds) ? RATES.tds : [];
+  tds.forEach(function(row, idx){
+    var sec=row['Section']||'', nat=row['Nature of Payment']||''; if(!sec && !nat) return;
+    var rate=row['Rate (%)'];
+    var label=(sec?sec+': ':'')+nat+(rate!==''&&rate!=null?' ('+rate+'%)':'');
+    var v=String(idx);
+    o+='<option value="'+v+'"'+(sel===v?' selected':'')+'>'+escAttr(label)+'</option>';
+  });
+  return o;
+}
+
+function itemCardHtml(it, i){
+  function inp(f, ph, num){
+    return '<input data-i="'+i+'" data-f="'+f+'" type="'+(num?'number':'text')+'"'
+      + (num?' class="num" min="0" step="any"':'')
+      + (ph?' placeholder="'+ph+'"':'')
+      + ' value="'+escAttr(it[f])+'">';
+  }
+  return '<div class="item-card" data-card="'+i+'">'
+    + '<div class="item-card-head"><span class="item-no">Item '+(i+1)+'</span>'
+    +   '<button class="item-del" data-del="'+i+'" type="button">Remove</button></div>'
+    + '<div class="field"><label>Description</label>'+inp('desc','Description of goods or service',false)+'</div>'
+    + '<div class="grid3">'
+    +   '<div class="field"><label>Unit</label>'+inp('unit','e.g. Each, Month',false)+'</div>'
+    +   '<div class="field"><label>Quantity</label>'+inp('qty','',true)+'</div>'
+    +   '<div class="field"><label>Unit price (BDT)</label>'+inp('unitPrice','0.00',true)+'</div>'
+    + '</div>'
+    + '<div class="grid2">'
+    +   '<div class="field"><label>VAT / service rate <span class="hint">(from rate sheet)</span></label><select data-i="'+i+'" data-f="vatPick">'+vatOptions(it.vatPick||'')+'</select></div>'
+    +   '<div class="field"><label>TDS head <span class="hint">(from rate sheet)</span></label><select data-i="'+i+'" data-f="tdsPick">'+tdsOptions(it.tdsPick||'')+'</select></div>'
+    + '</div>'
+    + '<div class="grid3">'
+    +   '<div class="field"><label>SD %</label>'+inp('sd','',true)+'</div>'
+    +   '<div class="field"><label>VAT %</label>'+inp('vat','',true)+'</div>'
+    +   '<div class="field"><label>TDS %</label>'+inp('tds','',true)+'</div>'
+    + '</div>'
+    + '<div class="grid2">'
+    +   '<div class="field"><label>VAT basis</label><select data-i="'+i+'" data-f="vatMode"><option value="excl"'+(it.vatMode!=='incl'?' selected':'')+'>Excluding VAT &mdash; amount is before VAT</option><option value="incl"'+(it.vatMode==='incl'?' selected':'')+'>Including VAT &mdash; amount already has VAT</option></select></div>'
+    +   '<div class="field"><label>Tax basis</label><select data-i="'+i+'" data-f="taxMode"><option value="inc"'+(it.vatMode==='incl'||it.taxMode!=='exc'?' selected':'')+'>Including Tax &mdash; tax within the bill</option><option value="exc"'+(it.vatMode==='incl'?' disabled':'')+(it.vatMode!=='incl'&&it.taxMode==='exc'?' selected':'')+'>Excluding Tax &mdash; tax added on top'+(it.vatMode==='incl'?' (n/a with incl. VAT)':'')+'</option></select></div>'
+    + '</div>'
+    + ((it.tdsSection||it.tdsRef||it.vdsRef) ? '<div class="item-refs">'
+        + (it.tdsSection?'TDS: '+escAttr(it.tdsSection):'')
+        + (it.tdsRef?' · '+escAttr(it.tdsRef):'')
+        + ((it.tdsSection||it.tdsRef)&&it.vdsRef?' &nbsp;|&nbsp; ':'')
+        + (it.vdsRef?'VDS: '+escAttr(it.vdsRef):'')
+        + '</div>' : '')
+    + '<div class="item-sum" data-sum="'+i+'">'+lineSummaryText(it)+'</div>'
+    + '</div>';
+}
+function renderItems(){
+  var b=$('itemsBody'); if(!b) return;
+  b.innerHTML = ITEMS.map(itemCardHtml).join('');
+}
+
+function computeInvoiceLocal(){
+  var lines = ITEMS.map(function(it){
+    var c=lineCalc(it);
+    return { desc:it.desc, unit:it.unit, qty:Number(it.qty)||0, unitPrice:Number(it.unitPrice)||0,
+      sdRate:Number(it.sd)||0, vatRate:Number(it.vat)||0, tdsRate:Number(it.tds)||0,
+      vatMode:(it.vatMode==='incl'?'incl':'excl'), taxMode:(it.taxMode==='exc'?'exc':'inc'),
+      amount:c.value, sd:c.sd, vat:c.vat, vds:c.vatDed, tds:c.tds, vdsDed:c.vatDed, tdsDed:c.tdsDed, total:c.gross };
+  });
+  var keep = lines.filter(function(l){ return l.amount>0 || String(l.desc).trim(); });
+  function tot(k){ return round2(keep.reduce(function(s,l){return s+l[k];},0)); }
+  var totalAmount=tot('amount'), totalSd=tot('sd'), totalVat=tot('vat');
+  var totalVds=tot('vdsDed'), totalTds=tot('tdsDed');   // withheld VAT (VDS) and withheld TDS
+  var gross=round2(totalAmount+totalSd+totalVat);
+  var net=round2(gross-totalVds-totalTds);
+  return { lines:keep, totalAmount:totalAmount, totalSd:totalSd, totalVat:totalVat,
+    totalVds:totalVds, totalTds:totalTds, gross:gross, net:net };
+}
+
+/* ---------- amount in words (Bangladeshi system) ---------- */
+function numToWords(amount){
+  amount = round2(amount);
+  var taka = Math.floor(amount);
+  var paisa = Math.round((amount - taka)*100);
+  function two(n){
+    var ones=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+    var tens=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+    if(n<20) return ones[n];
+    return tens[Math.floor(n/10)] + (n%10? ' '+ones[n%10] : '');
+  }
+  function three(n){ // 0-999
+    var h=Math.floor(n/100), r=n%100, s='';
+    if(h) s+=two(h)+' Hundred'+(r?' ':'');
+    if(r) s+=two(r);
+    return s;
+  }
+  function inWords(n){
+    if(n===0) return 'Zero';
+    var crore=Math.floor(n/10000000); n%=10000000;
+    var lakh=Math.floor(n/100000); n%=100000;
+    var thou=Math.floor(n/1000); n%=1000;
+    var hund=n;
+    var p=[];
+    if(crore) p.push(inWords(crore)+' Crore');
+    if(lakh) p.push(two(lakh)+' Lakh');
+    if(thou) p.push(two(thou)+' Thousand');
+    if(hund) p.push(three(hund));
+    return p.join(' ');
+  }
+  var s = 'Taka ' + inWords(taka);
+  if(paisa) s += ' and ' + two(paisa) + ' Paisa';
+  return s + ' only';
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function parseRate(v){
+  if(v===0) return 0;
+  if(v===null||v===undefined||v==='') return null;
+  var n = parseFloat(String(v).replace(/[^0-9.\-]/g,''));
+  return isNaN(n) ? null : n;
+}
+
+/* ============================================================
+   Supabase data layer
+   ============================================================ */
+
+/* rows from Postgres (snake_case) -> the header keys the renderers/option-builders expect */
+function mapTds(r){ return {
+  'SL': r.sl, 'Section': r.section||'', 'Nature of Payment': r.nature||'',
+  'Rate (%)': (r.rate==null?'':r.rate), 'Computation Basis': r.basis||'',
+  'Rule / SRO Reference': r.rule_sro_ref||'', 'Act Reference': r.act_ref||'', 'Notes': r.notes||'' }; }
+function mapVds(r){ return {
+  'SL': r.sl, 'Service Code': r.service_code||'', 'Service Description': r.service_description||'',
+  'VAT / VDS Rate (%)': (r.vat_vds_rate==null?'':r.vat_vds_rate), 'VDS Applicable': r.vds_applicable||'',
+  'Reference': r.reference||'', 'Notes': r.notes||'' }; }
+function mapGoods(r){ return {
+  'SL': r.sl, 'Supplier Type': r.supplier_type||'', 'VAT Rate on Invoice': r.vat_rate_on_invoice||'',
+  'Mushak 6.3 Issued': r.mushak_63||'', 'VDS Required': r.vds_required||'',
+  'VDS Rate (%)': (r.vds_rate==null?'':r.vds_rate), 'Reference': r.reference||'', 'Notes': r.notes||'' }; }
+function mapRefs(r){ return {
+  'Area': r.area||'', 'Reference': r.reference||'', 'Detail': r.detail||'', 'Source': r.source||'' }; }
+
+async function loadRates(){
+  try{
+    var res = await Promise.all([
+      sb.from('tds_rates').select('*').order('id'),
+      sb.from('vds_rates').select('*').order('id'),
+      sb.from('goods_vat').select('*').order('id'),
+      sb.from('legal_references').select('*').order('id')
+    ]);
+    var firstErr = res.find(function(r){ return r.error; });
+    if(firstErr){ alertBox('calcErr','Could not load the rate tables: '+firstErr.error.message); return; }
+    RATES = {
+      tds:   (res[0].data||[]).map(mapTds),
+      vds:   (res[1].data||[]).map(mapVds),
+      goods: (res[2].data||[]).map(mapGoods),
+      refs:  (res[3].data||[]).map(mapRefs),
+      asOf:  RATE_AS_OF
+    };
+    $('rateAsOf').textContent = RATES.asOf;
+    renderItems();
+    renderTdsTable(); renderVdsTables(); renderRefs();
+    recalc();
+  }catch(e){ alertBox('calcErr','Could not load the rate tables: '+e.message); }
+}
+
+/* supplier_profiles row <-> form model */
+function fromProfileRow(d){
+  return {
+    companyName:d.company_name||'', address:d.address||'', bin:d.bin||'', tin:d.tin||'',
+    contactPhone:d.contact_phone||'', contactEmail:d.contact_email||'',
+    bankName:d.bank_name||'', bankBranch:d.bank_branch||'', accountName:d.account_name||'',
+    accountNumber:d.account_number||'', routingNo:d.routing_no||'',
+    mfsProvider:d.mfs_provider||'', mfsNumber:d.mfs_number||'', mfsType:d.mfs_type||'',
+    logoPath:d.logo_path||'', hasLogo:!!d.logo_path
+  };
+}
+function emptyProfile(){
+  return { companyName:USER&&USER.company||'', address:'', bin:'', tin:'', contactPhone:'', contactEmail:USER&&USER.email||'',
+    bankName:'', bankBranch:'', accountName:'', accountNumber:'', routingNo:'',
+    mfsProvider:'', mfsNumber:'', mfsType:'', logoPath:'', hasLogo:false };
+}
+function isProfileComplete(p){
+  return !!(p.companyName && p.bin && p.tin && (p.bankName || p.mfsNumber));
+}
+
+async function loadProfile(){
+  try{
+    var r = await sb.from('supplier_profiles').select('*').eq('user_id', USER.id).maybeSingle();
+    PROFILE = r.data ? fromProfileRow(r.data) : emptyProfile();
+    PROFILE.complete = isProfileComplete(PROFILE);
+    fillProfileForm(PROFILE);
+    $('profileBanner').style.display = PROFILE.complete ? 'none' : 'flex';
+    if($('vFirm')) $('vFirm').textContent = PROFILE.companyName || (USER && USER.company) || 'Your company';
+    syncLogoAvailability();
+  }catch(e){ /* leave the form empty if the profile can't be read */ }
+}
+
+function fillProfileForm(p){
+  $('pfCompany').value=p.companyName||''; $('pfAddress').value=p.address||'';
+  $('pfBIN').value=p.bin||''; $('pfTIN').value=p.tin||'';
+  $('pfPhone').value=p.contactPhone||''; $('pfEmail').value=p.contactEmail||'';
+  $('pfBankName').value=p.bankName||''; $('pfBankBranch').value=p.bankBranch||'';
+  $('pfAcName').value=p.accountName||''; $('pfAcNo').value=p.accountNumber||''; $('pfRouting').value=p.routingNo||'';
+  $('pfMfsProvider').value=p.mfsProvider||''; $('pfMfsType').value=p.mfsType||''; $('pfMfsNumber').value=p.mfsNumber||'';
+  LOGO_STATE='keep'; LOGO_DATA='';
+  showLogoPlaceholder(!!p.hasLogo);
+}
+
+function collectProfile(){
+  return { companyName:$('pfCompany').value, address:$('pfAddress').value, bin:$('pfBIN').value, tin:$('pfTIN').value,
+    contactPhone:$('pfPhone').value, contactEmail:$('pfEmail').value,
+    bankName:$('pfBankName').value, bankBranch:$('pfBankBranch').value, accountName:$('pfAcName').value,
+    accountNumber:$('pfAcNo').value, routingNo:$('pfRouting').value,
+    mfsProvider:$('pfMfsProvider').value, mfsNumber:$('pfMfsNumber').value, mfsType:$('pfMfsType').value };
+}
+
+/* data-URL -> Blob (for uploading a logo to Storage) */
+function dataUrlToBlob(dataUrl){
+  var parts=dataUrl.split(','), mime=(parts[0].match(/:(.*?);/)||[])[1]||'image/png';
+  var bin=atob(parts[1]); var len=bin.length; var bytes=new Uint8Array(len);
+  for(var i=0;i<len;i++){ bytes[i]=bin.charCodeAt(i); }
+  return { blob:new Blob([bytes],{type:mime}), mime:mime };
+}
+function extFromMime(m){ return m==='image/png'?'png':(m==='image/gif'?'gif':'jpg'); }
+
+async function uploadLogo(dataUrl){
+  var b = dataUrlToBlob(dataUrl);
+  var path = USER.id + '/logo.' + extFromMime(b.mime);
+  var up = await sb.storage.from('logos').upload(path, b.blob, { upsert:true, contentType:b.mime });
+  if(up.error) throw new Error(up.error.message);
+  return path;
+}
+async function logoSignedUrl(path){
+  if(!path) return '';
+  try{
+    var r = await sb.storage.from('logos').createSignedUrl(path, 600);
+    return (r.data && r.data.signedUrl) ? r.data.signedUrl : '';
+  }catch(e){ return ''; }
+}
+
+function toProfileRow(p, logoPath){
+  return {
+    user_id: USER.id,
+    company_name:p.companyName||null, address:p.address||null, bin:p.bin||null, tin:p.tin||null,
+    contact_phone:p.contactPhone||null, contact_email:p.contactEmail||null,
+    bank_name:p.bankName||null, bank_branch:p.bankBranch||null, account_name:p.accountName||null,
+    account_number:p.accountNumber||null, routing_no:p.routingNo||null,
+    mfs_provider:p.mfsProvider||null, mfs_number:p.mfsNumber||null, mfs_type:p.mfsType||null,
+    logo_path: logoPath || null,
+    updated_at: new Date().toISOString()
+  };
+}
+
+async function saveProfile(){
+  clearAlert('profErr'); clearAlert('profOk');
+  var profile=collectProfile();
+  if(!profile.companyName.trim()){ alertBox('profErr','Enter your company / business name.'); return; }
+  var btn=$('btnSaveProfile'); busy(btn,true,'Saving…');
+  try{
+    var logoPath = PROFILE ? (PROFILE.logoPath||'') : '';
+    if(LOGO_STATE==='new' && LOGO_DATA){
+      logoPath = await uploadLogo(LOGO_DATA);
+    } else if(LOGO_STATE==='remove'){
+      if(logoPath){ try{ await sb.storage.from('logos').remove([logoPath]); }catch(e){} }
+      logoPath = '';
+    }
+    var row = toProfileRow(profile, logoPath);
+    var r = await sb.from('supplier_profiles').upsert(row, { onConflict:'user_id' });
+    if(r.error){ busy(btn,false); alertBox('profErr', r.error.message); return; }
+    PROFILE = fromProfileRow(row); PROFILE.complete = isProfileComplete(PROFILE);
+    LOGO_STATE='keep'; LOGO_DATA='';
+    showLogoPlaceholder(!!PROFILE.hasLogo);
+    busy(btn,false);
+    alertBox('profOk','Saved. This information will now appear on the invoices you generate.', 'ok');
+    $('profileBanner').style.display = PROFILE.complete ? 'none' : 'flex';
+    if($('vFirm')) $('vFirm').textContent = PROFILE.companyName || 'Your company';
+    syncLogoAvailability();
+  }catch(e){ busy(btn,false); alertBox('profErr', e.message); }
+}
+
+function showLogoImage(dataUrl){
+  $('logoPreview').src=dataUrl; $('logoPreview').style.display='block';
+  $('logoEmpty').style.display='none'; $('logoRemove').style.display='inline';
+}
+function showLogoPlaceholder(hasLogo){
+  $('logoPreview').style.display='none'; $('logoPreview').src='';
+  $('logoEmpty').textContent = hasLogo ? '\u2713 Logo on file' : 'No logo';
+  $('logoEmpty').style.color = hasLogo ? 'var(--green)' : 'var(--muted)';
+  $('logoEmpty').style.display='block';
+  $('logoRemove').style.display = hasLogo ? 'inline' : 'none';
+}
+function syncLogoAvailability(){
+  if(currentLogoMode()==='logo' && PROFILE && !PROFILE.hasLogo){
+    $('logoNote').innerHTML='You have not uploaded a logo yet. Add one under <b>My Information</b>, or switch to letterhead. Without a logo, your company name and details print as text.';
+  }
+}
+
+/* saved buyers (distinct previous clients via the my_clients view) */
+var CLIENTS = [];
+async function loadClients(){
+  try{
+    var r = await sb.from('my_clients').select('*');
+    if(r.error) return;
+    CLIENTS = r.data || [];
+    var sel = $('clientPick'); if(!sel) return;
+    var html = '<option value="">New buyer…</option>';
+    CLIENTS.forEach(function(c, i){
+      var label = (c.name || '(no name)') + (c.bin ? ' · BIN ' + c.bin : '');
+      html += '<option value="'+i+'">'+escAttr(label)+'</option>';
+    });
+    sel.innerHTML = html;
+    $('clientPickWrap').style.display = CLIENTS.length ? 'block' : 'none';
+  }catch(e){}
+}
+
+/* ============================================================
+   Rate tables / references rendering
+   ============================================================ */
+function renderTdsTable(){
+  var tb=$('tdsTable').querySelector('tbody'); tb.innerHTML='';
+  (RATES.tds||[]).forEach(function(row){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+esc(row['Section'])+'</td>'
+      +'<td>'+esc(row['Nature of Payment'])+'</td>'
+      +'<td class="r">'+esc(row['Rate (%)'])+(row['Rate (%)']!==''&&!isNaN(parseFloat(row['Rate (%)']))?'%':'')+'</td>'
+      +'<td>'+esc(row['Computation Basis'])+'</td>'
+      +'<td class="ref-cell">'+esc(row['Rule / SRO Reference'])+'</td>'
+      +'<td class="ref-cell">'+esc(row['Notes'])+'</td>';
+    tb.appendChild(tr);
+  });
+}
+function renderVdsTables(){
+  var tb=$('vdsTable').querySelector('tbody'); tb.innerHTML='';
+  (RATES.vds||[]).forEach(function(row){
+    var ap=String(row['VDS Applicable']||'').toLowerCase();
+    var yes = ap.indexOf('yes')>=0;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+esc(row['Service Code'])+'</td>'
+      +'<td>'+esc(row['Service Description'])+'</td>'
+      +'<td class="r">'+esc(row['VAT / VDS Rate (%)'])+'</td>'
+      +'<td><span class="pill '+(yes?'y':'n')+'">'+esc(row['VDS Applicable']||'-')+'</span></td>'
+      +'<td class="ref-cell">'+esc(row['Reference'])+'</td>';
+    tb.appendChild(tr);
+  });
+  var gb=$('goodsTable').querySelector('tbody'); gb.innerHTML='';
+  (RATES.goods||[]).forEach(function(row){
+    var req=String(row['VDS Required']||'').toLowerCase().indexOf('yes')>=0;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+esc(row['Supplier Type'])+'</td>'
+      +'<td>'+esc(row['VAT Rate on Invoice'])+'</td>'
+      +'<td>'+esc(row['Mushak 6.3 Issued'])+'</td>'
+      +'<td><span class="pill '+(req?'y':'n')+'">'+esc(row['VDS Required']||'-')+'</span></td>'
+      +'<td class="r">'+esc(row['VDS Rate (%)'])+'</td>'
+      +'<td class="ref-cell">'+esc(row['Reference'])+'</td>';
+    gb.appendChild(tr);
+  });
+}
+function renderRefs(){
+  var body=$('refsBody');
+  if(!RATES.refs || !RATES.refs.length){ body.innerHTML='<div class="empty">No references configured yet.</div>'; return; }
+  body.innerHTML='';
+  RATES.refs.forEach(function(row){
+    var d=document.createElement('div'); d.className='ref-card';
+    d.innerHTML='<div class="area">'+esc(row['Area'])+'</div>'
+      +'<div class="ref">'+esc(row['Reference'])+'</div>'
+      +'<div class="detail">'+esc(row['Detail'])+'</div>'
+      +(row['Source']?'<div class="src">Source: '+esc(row['Source'])+'</div>':'');
+    body.appendChild(d);
+  });
+}
+
+/* table search filters */
+function filterTable(tableId, q){
+  q=q.toLowerCase().trim();
+  Array.prototype.forEach.call($(tableId).querySelectorAll('tbody tr'), function(tr){
+    tr.style.display = (!q || tr.textContent.toLowerCase().indexOf(q)>=0) ? '' : 'none';
+  });
+}
+
+/* ============================================================
+   Calculator wiring
+   ============================================================ */
+$('itemsBody').addEventListener('change', function(e){
+  var t=e.target, f=t.getAttribute('data-f');
+  var i=Number(t.getAttribute('data-i')); var it=ITEMS[i]; if(!it) return;
+  if(f==='vatMode' || f==='taxMode'){
+    it[f]=t.value;
+    if(it.vatMode==='incl' && it.taxMode==='exc'){ it.taxMode='inc'; renderItems(); recalc(); return; }
+    if(f==='vatMode'){ renderItems(); recalc(); return; }
+    var sm=$('itemsBody').querySelector('[data-sum="'+i+'"]');
+    if(sm) sm.innerHTML=lineSummaryText(it);
+    recalc();
+    return;
+  }
+  if(f!=='vatPick' && f!=='tdsPick') return;
+  if(f==='vatPick'){
+    it.vatPick=t.value;
+    if(t.value.indexOf('g:')===0){ it.vat=t.value.slice(2); it.vdsRef=''; }
+    else if(t.value.indexOf('s:')===0){
+      var row=RATES.vds[Number(t.value.slice(2))];
+      var rate=parseRate(row['VAT / VDS Rate (%)']);
+      if(rate!==null) it.vat=String(rate);
+      it.vdsRef=row['Reference']||'';
+      if(!String(it.desc).trim() && row['Service Description']) it.desc=row['Service Description'];
+    }
+  } else {
+    it.tdsPick=t.value;
+    if(t.value==='__none'){ it.tds='0'; it.tdsSection=''; it.tdsRef=''; }
+    else if(t.value!==''){
+      var trow=RATES.tds[Number(t.value)];
+      var trate=parseRate(trow['Rate (%)']);
+      it.tds=(trate!==null)?String(trate):'0';
+      it.tdsSection=trow['Section']||'';
+      it.tdsRef=trow['Rule / SRO Reference']||trow['Act Reference']||'';
+    }
+  }
+  renderItems(); recalc();
+});
+
+/* logo / letterhead segmented control */
+Array.prototype.forEach.call(document.querySelectorAll('#logoSeg button'), function(b){
+  b.addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#logoSeg button'), function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    if(b.dataset.logo==='logo' && PROFILE && !PROFILE.hasLogo){
+      $('logoNote').innerHTML='You have not uploaded a logo yet. Add one under <b>My Information</b>, or switch to letterhead. Without a logo, your company name and details print as text.';
+    } else {
+      $('logoNote').textContent = (b.dataset.logo==='letterhead')
+        ? 'Letterhead mode leaves blank space at the top for your pre-printed letterhead, and still prints your BIN and TIN.'
+        : 'Your saved logo and company details print at the top of the invoice.';
+    }
+  });
+});
+
+$('itemsBody').addEventListener('input', function(e){
+  var t=e.target, f=t.getAttribute('data-f'); if(f===null || f==='vatPick' || f==='tdsPick') return;
+  var i=Number(t.getAttribute('data-i'));
+  if(!ITEMS[i]) return;
+  ITEMS[i][f]=t.value;
+  var card=t.closest('.item-card');
+  if(f==='vat' && card){ ITEMS[i].vatPick=''; var sv=card.querySelector('[data-f="vatPick"]'); if(sv) sv.value=''; }
+  if(f==='tds' && card){ ITEMS[i].tdsPick=''; ITEMS[i].tdsSection=''; ITEMS[i].tdsRef=''; var st=card.querySelector('[data-f="tdsPick"]'); if(st) st.value=''; }
+  var sum=$('itemsBody').querySelector('[data-sum="'+i+'"]');
+  if(sum) sum.innerHTML=lineSummaryText(ITEMS[i]);
+  recalc();
+});
+$('itemsBody').addEventListener('click', function(e){
+  var t=e.target, d=t.getAttribute('data-del'); if(d===null) return;
+  var i=Number(d);
+  if(ITEMS.length<=1){ ITEMS=[blankItem()]; } else { ITEMS.splice(i,1); }
+  renderItems(); recalc();
+});
+$('btnAddItem').addEventListener('click', function(){ ITEMS.push(blankItem()); renderItems(); recalc(); });
+
+['clientName','clientBIN'].forEach(function(id){ $(id).addEventListener('input', recalc); });
+
+(function(){
+  var sel = $('clientPick'); if(!sel) return;
+  sel.addEventListener('change', function(){
+    if(this.value==='') return;
+    var c = CLIENTS[Number(this.value)]; if(!c) return;
+    $('clientName').value = c.name || '';
+    $('clientAddress').value = c.address || '';
+    $('clientBIN').value = c.bin || '';
+    $('clientTIN').value = c.tin || '';
+    recalc();
+  });
+})();
+
+function currentLogoMode(){ var b=document.querySelector('#logoSeg button.on'); return b?b.dataset.logo:'logo'; }
+
+function recalc(){
+  var c=computeInvoiceLocal();
+  $('vParty').textContent = $('clientName').value.trim() || 'Party name';
+  $('vPartyBin').textContent = $('clientBIN').value.trim() ? '· BIN ' + $('clientBIN').value.trim() : '';
+  $('vItems').innerHTML = c.lines.length
+    ? c.lines.map(function(l,i){ return '<div class="v-item"><span>'+(i+1)+'. '+escAttr(l.desc||'Item')+'</span><span class="num">'+money(l.amount)+'</span></div>'; }).join('')
+    : '<div class="v-item muted"><span>No items yet</span><span></span></div>';
+  $('vBase').textContent = money(c.totalAmount);
+  $('vSd').textContent = money(c.totalSd);
+  $('vVat').textContent = money(c.totalVat);
+  $('vGross').textContent = money(c.gross);
+  $('vVdsPct').textContent = '';
+  $('vVds').textContent = money(c.totalVds);
+  $('vTdsPct').textContent = '';
+  $('vTds').textContent = money(c.totalTds);
+  $('vNet').textContent = money(c.net);
+  $('vSdRow').style.display = c.totalSd>0? 'flex':'none';
+  $('vVdsRow').style.display = c.totalVds>0? 'flex':'none';
+  $('vTdsRow').style.display = c.totalTds>0? 'flex':'none';
+  $('vWords').textContent = (c.net>0)? numToWords(c.net) : 'Amount in words appears here.';
+}
+
+/* initialise the line-items editor with one empty item */
+ITEMS=[blankItem()]; renderItems(); recalc();
+
+/* ============================================================
+   Generate invoice  (compute client-side -> save row -> print)
+   ============================================================ */
+function supplierForPrint(){
+  var p = PROFILE || emptyProfile();
+  return {
+    companyName:p.companyName, address:p.address, bin:p.bin, tin:p.tin,
+    contactPhone:p.contactPhone, contactEmail:p.contactEmail,
+    bankName:p.bankName, bankBranch:p.bankBranch, accountName:p.accountName,
+    accountNumber:p.accountNumber, routingNo:p.routingNo,
+    mfsProvider:p.mfsProvider, mfsType:p.mfsType, mfsNumber:p.mfsNumber
+  };
+}
+
+function printLinesFromCompute(comp){
+  return comp.lines.map(function(l){
+    return { description:l.desc, unit:l.unit, quantity:l.qty, amount:l.amount,
+             sd:l.sd, sdRate:l.sdRate, vat:l.vat, vatRate:l.vatRate, total:l.total };
+  });
+}
+
+$('btnGenerate').addEventListener('click', async function(){
+  clearAlert('calcErr'); clearAlert('calcOk');
+  var comp=computeInvoiceLocal();
+  if(!(comp.gross>0)){ alertBox('calcErr','Add at least one line item with a value greater than zero.'); return; }
+
+  var clientName=$('clientName').value.trim();
+  var clientAddress=$('clientAddress').value.trim();
+  var clientBIN=$('clientBIN').value.trim();
+  var clientTIN=$('clientTIN').value.trim();
+
+  var firstVds = ITEMS.find(function(it){ return it.vdsRef; });
+  var firstTds = ITEMS.find(function(it){ return it.tdsSection || it.tdsRef; });
+  var vdsRef = firstVds ? firstVds.vdsRef : '';
+  var tdsSection = firstTds ? firstTds.tdsSection : '';
+  var tdsRef = firstTds ? firstTds.tdsRef : '';
+
+  var btn=this; busy(btn,true,'Generating…');
+  try{
+    // 1) authoritative invoice number from the database sequence
+    var noRes = await sb.rpc('next_invoice_no');
+    if(noRes.error) throw new Error(noRes.error.message);
+    var invNo = noRes.data;
+
+    // 2) save the invoice record (items stored as JSON for reprint)
+    var row = {
+      invoice_no: invNo, user_id: USER.id,
+      client_name: clientName||null, client_address: clientAddress||null,
+      client_bin: clientBIN||null, client_tin: clientTIN||null,
+      item_count: comp.lines.length, items: comp.lines,
+      total_taxable: comp.totalAmount, total_sd: comp.totalSd, total_vat: comp.totalVat,
+      gross: comp.gross, vds: comp.totalVds, tds_section: tdsSection||null, tds: comp.totalTds,
+      net_payable: comp.net, tds_reference: tdsRef||null, vds_reference: vdsRef||null,
+      supplier_bin: (PROFILE&&PROFILE.bin)||null
+    };
+    var ins = await sb.from('invoices').insert(row);
+    if(ins.error) throw new Error(ins.error.message);
+
+    // 3) build the Mushak 6.3 print document and open it
+    var useLogo = currentLogoMode()==='logo';
+    var logoUrl = (useLogo && PROFILE && PROFILE.logoPath) ? await logoSignedUrl(PROFILE.logoPath) : '';
+    var m = {
+      date:new Date(), supplier:supplierForPrint(), user:{ company:USER.company, name:USER.name },
+      useLogo:useLogo, logoUrl:logoUrl, invNo:invNo,
+      client:clientName, clientAddr:clientAddress, clientBIN:clientBIN, clientTIN:clientTIN,
+      vdsRef:vdsRef, tdsSection:tdsSection, tdsRef:tdsRef
+    };
+    var c = {
+      lines: printLinesFromCompute(comp),
+      totalAmount:comp.totalAmount, totalSd:comp.totalSd, totalVat:comp.totalVat,
+      totalVds:comp.totalVds, totalTds:comp.totalTds, gross:comp.gross, net:comp.net
+    };
+    openPrint(buildInvoiceHtml(m, c));
+
+    busy(btn,false);
+    $('calcOk').innerHTML = 'Mushak 6.3 invoice <b>'+esc(invNo)+'</b> generated (net BDT '+money(comp.net)+'). It opened in a new tab; choose "Save as PDF" in the print dialog. The record is saved under My Invoices.';
+    $('calcOk').className='alert ok show';
+  }catch(e){ busy(btn,false); alertBox('calcErr', e.message); }
+});
+
+function openPrint(html){
+  var w = window.open('', '_blank');
+  if(!w){ alertBox('calcErr','Please allow pop-ups for this site so the invoice can open for printing.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  w.focus();
+  setTimeout(function(){ try{ w.print(); }catch(e){} }, 500);
+}
+
+/* ---------- the official Mushak 6.3 print layout (ported) ---------- */
+function fmtDate(d){ return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtTime(d){ return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+
+function buildInvoiceHtml(m, c){
+  var dateStr = fmtDate(m.date);
+  var timeStr = fmtTime(m.date);
+  var moneyL = function (x) { return Number(x).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var s = m.supplier || {};
+  var hasDeduction = (c.totalVds > 0 || c.totalTds > 0);
+  var line = function (label, val) { return val ? '<div>' + esc(label) + ' ' + esc(val) + '</div>' : ''; };
+
+  var supplierIdentity =
+    '<div class="sup-name">' + esc(s.companyName || m.user.company || m.user.name || '\u2014') + '</div>' +
+    (s.address ? '<div class="sup-line">' + esc(s.address) + '</div>' : '') +
+    '<div class="sup-line">' +
+      (s.bin ? '<b>BIN:</b> ' + esc(s.bin) : '') +
+      (s.bin && s.tin ? ' &nbsp;|&nbsp; ' : '') +
+      (s.tin ? '<b>TIN:</b> ' + esc(s.tin) : '') +
+    '</div>' +
+    ((s.contactPhone || s.contactEmail) ? '<div class="sup-line">' +
+      (s.contactPhone ? 'Tel: ' + esc(s.contactPhone) : '') +
+      (s.contactPhone && s.contactEmail ? ' &nbsp;|&nbsp; ' : '') +
+      (s.contactEmail ? esc(s.contactEmail) : '') + '</div>' : '');
+
+  var header;
+  if (m.useLogo && m.logoUrl) {
+    header =
+      '<table class="hdr"><tr>' +
+      '  <td class="logo-cell"><img src="' + m.logoUrl + '" alt="logo"></td>' +
+      '  <td class="sup-cell">' + supplierIdentity + '</td>' +
+      '</tr></table>';
+  } else if (m.useLogo) {
+    header = '<div class="sup-cell">' + supplierIdentity + '</div>';
+  } else {
+    header =
+      '<div class="letterhead-gap"></div>' +
+      '<div class="sup-cell letterhead-id">' + supplierIdentity + '</div>';
+  }
+
+  var buyer =
+    '<table class="meta">' +
+    '  <tr><td class="k">Name</td><td><b>' + esc(m.client) + '</b></td></tr>' +
+    (m.clientAddr ? '  <tr><td class="k">Address</td><td>' + esc(m.clientAddr) + '</td></tr>' : '') +
+    (m.clientBIN ? '  <tr><td class="k">BIN</td><td>' + esc(m.clientBIN) + '</td></tr>' : '') +
+    (m.clientTIN ? '  <tr><td class="k">TIN</td><td>' + esc(m.clientTIN) + '</td></tr>' : '') +
+    '</table>';
+
+  var invMeta =
+    '<table class="meta">' +
+    '  <tr><td class="k">Invoice No</td><td><b>' + esc(m.invNo) + '</b></td></tr>' +
+    '  <tr><td class="k">Date of issue</td><td>' + dateStr + ', ' + timeStr + '</td></tr>' +
+    '  <tr><td class="k">Date of supply</td><td>' + dateStr + '</td></tr>' +
+    '  <tr><td class="k">Destination</td><td>' + (m.clientAddr ? esc(m.clientAddr) : '\u2014') + '</td></tr>' +
+    '</table>';
+
+  var rowsHtml = '';
+  (c.lines || []).forEach(function (l, i) {
+    var unitP = l.quantity ? l.amount / l.quantity : l.amount;
+    rowsHtml +=
+      '<tr>' +
+      '  <td class="c">' + (i + 1) + '</td>' +
+      '  <td>' + esc(l.description || '\u2014') + '</td>' +
+      '  <td>' + esc(l.unit) + '</td>' +
+      '  <td class="r">' + moneyL(l.quantity) + '</td>' +
+      '  <td class="r">' + moneyL(unitP) + '</td>' +
+      '  <td class="r">' + moneyL(l.amount) + '</td>' +
+      '  <td class="r">' + (l.sdRate || 0) + '%</td>' +
+      '  <td class="r">' + moneyL(l.sd) + '</td>' +
+      '  <td class="r">' + (l.vatRate || 0) + '%</td>' +
+      '  <td class="r">' + moneyL(l.vat) + '</td>' +
+      '  <td class="r">' + moneyL(l.total) + '</td>' +
+      '</tr>';
+  });
+
+  var itemsTable =
+    '<table class="items">' +
+    '<thead><tr>' +
+    '  <th style="width:24px">SL</th>' +
+    '  <th>Description of goods / services</th>' +
+    '  <th style="width:52px">Unit</th>' +
+    '  <th class="r" style="width:40px">Qty</th>' +
+    '  <th class="r" style="width:78px">Unit price<br>(excl. VAT)</th>' +
+    '  <th class="r" style="width:84px">Total value<br>(excl. VAT)</th>' +
+    '  <th class="r" style="width:36px">SD<br>rate</th>' +
+    '  <th class="r" style="width:60px">SD<br>amount</th>' +
+    '  <th class="r" style="width:36px">VAT<br>rate</th>' +
+    '  <th class="r" style="width:70px">VAT<br>amount</th>' +
+    '  <th class="r" style="width:88px">Value incl.<br>VAT &amp; SD</th>' +
+    '</tr></thead><tbody>' + rowsHtml + '</tbody><tfoot>' +
+    '  <tr><td colspan="5" class="r b">Total</td>' +
+    '    <td class="r b">' + moneyL(c.totalAmount) + '</td>' +
+    '    <td class="r b"></td><td class="r b">' + moneyL(c.totalSd) + '</td>' +
+    '    <td class="r b"></td><td class="r b">' + moneyL(c.totalVat) + '</td>' +
+    '    <td class="r b">' + moneyL(c.gross) + '</td></tr>' +
+    '</tfoot></table>';
+
+  var wordsBlock = '<div class="words"><b>In words:</b> ' + numToWords(c.gross) + '</div>';
+
+  var deduction = '';
+  if (hasDeduction) {
+    var showVds = c.totalVds > 0, showTds = c.totalTds > 0;
+    var summary =
+      '<table class="ded-sum">' +
+      '<tr><td>Gross bill (value incl. SD + VAT)</td><td class="r">' + moneyL(c.gross) + '</td></tr>' +
+      (showVds ? '<tr><td>Less: VAT deducted at source (VDS)' + (m.vdsRef ? ' <span class="muted">[' + esc(m.vdsRef) + ']</span>' : '') + '</td><td class="r red">(' + moneyL(c.totalVds) + ')</td></tr>' : '') +
+      (showTds ? '<tr><td>Less: Income tax deducted at source (TDS)' + (m.tdsSection ? ' (' + esc(m.tdsSection) + ')' : '') + (m.tdsRef ? ' <span class="muted">[' + esc(m.tdsRef) + ']</span>' : '') + '</td><td class="r red">(' + moneyL(c.totalTds) + ')</td></tr>' : '') +
+      '<tr class="net"><td>Net amount payable to supplier</td><td class="r">' + moneyL(c.net) + '</td></tr>' +
+      '</table>';
+
+    deduction =
+      '<div class="ded">' +
+      '  <div class="ded-h">Deduction at source &mdash; combined tax invoice cum VDS statement</div>' +
+      summary +
+      '  <div class="words" style="margin-top:5px"><b>Net in words:</b> ' + numToWords(c.net) + '</div>' +
+      '  <div class="ded-note">Where the recipient is a withholding entity, this Mushak 6.3 serves as a combined tax invoice cum VDS statement. ' +
+      'VAT deducted at source is deposited to the Government treasury on behalf of the supplier (Sec 49 &amp; 50, VAT &amp; SD Act 2012; VDS Rules 2025); ' +
+      'income tax deducted at source is deposited under the Income Tax Act 2023 (TDS Rules 2024).</div>' +
+      '</div>';
+  }
+
+  var bankBits = line('Bank:', s.bankName) + line('Branch:', s.bankBranch) +
+    line('A/C Name:', s.accountName) + line('A/C No:', s.accountNumber) + line('Routing No:', s.routingNo);
+  var mfsBits = (s.mfsProvider || s.mfsNumber)
+    ? '<div>' + esc(s.mfsProvider || 'MFS') + (s.mfsType ? ' (' + esc(s.mfsType) + ')' : '') + ': ' + esc(s.mfsNumber || '') + '</div>'
+    : '';
+  var payment = (bankBits || mfsBits)
+    ? '<table class="pay"><tr>' +
+      (bankBits ? '<td><div class="pay-h">Bank details</div>' + bankBits + '</td>' : '') +
+      (mfsBits ? '<td><div class="pay-h">Mobile financial service</div>' + mfsBits + '</td>' : '') +
+      '</tr></table>'
+    : '';
+
+  return '' +
+'<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(m.invNo) + '</title><style>' +
+'  @page { size: A4; margin: 14mm 12mm; }' +
+'  * { box-sizing: border-box; }' +
+'  body { font-family: Arial, Helvetica, sans-serif; color: #1f2937; font-size: 10px; margin: 0; }' +
+'  .frame { border: 1.5px solid #0E2A4E; padding: 10px 12px 12px; }' +
+'  .hdr { width: 100%; border-collapse: collapse; }' +
+'  .hdr .logo-cell { width: 96px; vertical-align: middle; padding-right: 10px; }' +
+'  .hdr .logo-cell img { max-height: 70px; max-width: 92px; }' +
+'  .sup-cell { vertical-align: middle; }' +
+'  .sup-name { font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: bold; color: #0E2A4E; }' +
+'  .sup-line { font-size: 9.5px; color: #374151; margin-top: 1px; }' +
+'  .letterhead-gap { height: 90px; }' +
+'  .letterhead-id { border-top: 1px dashed #cbd5e1; padding-top: 4px; }' +
+'  .formband { border-top: 2px solid #B08400; border-bottom: 1px solid #e5e7eb; margin-top: 8px; padding: 5px 0; position: relative; }' +
+'  .formband .tag { position: absolute; right: 0; top: 5px; text-align: right; font-size: 9px; color: #6b7280; }' +
+'  .formband .tag b { color: #0E2A4E; font-size: 11px; display: block; }' +
+'  .title { text-align: center; font-size: 14px; font-weight: bold; letter-spacing: 1px; color: #0E2A4E; text-transform: uppercase; }' +
+'  .title .bn { font-size: 12px; }' +
+'  .subtitle { text-align: center; font-size: 8.5px; color: #6b7280; margin-top: 1px; }' +
+'  .twocol { width: 100%; border-collapse: collapse; margin-top: 10px; }' +
+'  .twocol > tbody > tr > td { width: 50%; vertical-align: top; padding: 0; }' +
+'  .blk { border: 1px solid #d1d5db; padding: 7px 9px; height: 100%; }' +
+'  .blk.l { border-right: none; }' +
+'  .blk h4 { margin: 0 0 4px; font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: #6b7280; }' +
+'  .meta { width: 100%; border-collapse: collapse; }' +
+'  .meta td { padding: 1.5px 0; font-size: 9.5px; vertical-align: top; }' +
+'  .meta .k { color: #6b7280; width: 78px; }' +
+'  .items { width: 100%; border-collapse: collapse; margin-top: 11px; }' +
+'  .items th { background: #0E2A4E; color: #fff; font-size: 8.2px; text-align: left; padding: 5px 5px; line-height: 1.15; border: 1px solid #0E2A4E; }' +
+'  .items td { font-size: 9px; padding: 5px 5px; border: 1px solid #d8dee7; vertical-align: top; }' +
+'  .items td.muted, .items .muted { color: #6b7280; font-size: 8.2px; }' +
+'  .items .r, .items th.r { text-align: right; }' +
+'  .items .c { text-align: center; }' +
+'  .items tfoot td { background: #f3f5f8; font-size: 9px; padding: 5px; border: 1px solid #d8dee7; }' +
+'  .items .b { font-weight: bold; color: #0E2A4E; }' +
+'  .words { margin-top: 6px; font-size: 9.5px; font-style: italic; color: #374151; }' +
+'  .muted { color: #6b7280; }' +
+'  .ded { margin-top: 12px; border: 1px solid #cdb27a; border-radius: 3px; overflow: hidden; }' +
+'  .ded-h { background: #fbf6ea; color: #7a5b00; font-size: 8.5px; font-weight: bold; letter-spacing: .5px; text-transform: uppercase; padding: 5px 9px; border-bottom: 1px solid #ecdcb6; }' +
+'  .ded-items { margin: 9px 9px 0; width: auto; }' +
+'  .ded-items th { background: #44351a; border-color: #44351a; }' +
+'  .ded-sum { width: 100%; border-collapse: collapse; }' +
+'  .ded-sum td { font-size: 9.5px; padding: 5px 9px; border-bottom: 1px solid #f0f0f0; }' +
+'  .ded-sum td.r { text-align: right; }' +
+'  .ded-sum .red { color: #b3261e; }' +
+'  .ded-sum .net td { background: #0f5f53; color: #fff; font-weight: bold; font-size: 11px; border-bottom: none; }' +
+'  .ded-note { font-size: 8px; color: #6b7280; padding: 6px 9px; background: #fcfbf7; line-height: 1.4; }' +
+'  .pay { width: 100%; border-collapse: collapse; margin-top: 11px; }' +
+'  .pay td { width: 50%; vertical-align: top; border: 1px solid #e5e7eb; padding: 7px 9px; font-size: 9px; color: #374151; }' +
+'  .pay-h { font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: #6b7280; margin-bottom: 3px; }' +
+'  .sign { width: 100%; border-collapse: collapse; margin-top: 36px; }' +
+'  .sign td { width: 50%; font-size: 9px; color: #374151; padding-top: 26px; border-top: 1px solid #9ca3af; vertical-align: top; }' +
+'  .sign td:last-child { text-align: right; }' +
+'  .sign .for { font-weight: bold; color: #0E2A4E; }' +
+'  .footer { margin-top: 16px; border-top: 1px solid #e5e7eb; padding-top: 7px; font-size: 8px; color: #9ca3af; text-align: center; line-height: 1.5; }' +
+'  .footer a { color: #B08400; text-decoration: none; }' +
+'</style></head><body><div class="frame">' +
+   header +
+'  <div class="formband"><div class="tag"><b>Mushak-6.3</b>[Rule 40, VAT &amp; SD Rules 2016]</div>' +
+'    <div class="title">Tax Invoice <span class="bn">(\u099a\u09be\u09b2\u09be\u09a8\u09aa\u09a4\u09cd\u09b0)</span></div>' +
+'    <div class="subtitle">Issued under the Value Added Tax and Supplementary Duty Act, 2012</div>' +
+'  </div>' +
+'  <table class="twocol"><tr>' +
+'    <td><div class="blk l"><h4>Bill to (Buyer)</h4>' + buyer + '</div></td>' +
+'    <td><div class="blk"><h4>Invoice details</h4>' + invMeta + '</div></td>' +
+'  </tr></table>' +
+   itemsTable +
+   wordsBlock +
+   deduction +
+   payment +
+'  <table class="sign"><tr>' +
+'    <td>Received the above in order.<br>Buyer\u2019s signature</td>' +
+'    <td><span class="for">For ' + esc(s.companyName || m.user.company || m.user.name || '') + '</span><br>Authorised signature</td>' +
+'  </tr></table>' +
+'  <div class="footer">' +
+'     This is Form Mushak 6.3 prescribed under Rule 40 of the VAT &amp; SD Rules 2016. ' +
+'     Generated using the ' + esc(APP_NAME) + '. &nbsp;|&nbsp; ' +
+'     Developed by ' + esc(DEVELOPER) + ' &mdash; <a href="' + DEVELOPER_URL + '">' + DEVELOPER_URL + '</a><br>' +
+'     Rates as of ' + esc(RATE_AS_OF) + '. Verify the applicable rates and references against the live NBR SRO before deposit/filing.</div>' +
+'</div></body></html>';
+}
+
+/* ============================================================
+   My Invoices
+   ============================================================ */
+async function loadInvoices(){
+  $('invoicesBody').innerHTML='<div class="empty">Loading…</div>';
+  try{
+    var r = await sb.from('invoices').select('*').order('created_at',{ascending:false});
+    if(r.error){ $('invoicesBody').innerHTML='<div class="empty">'+esc(r.error.message)+'</div>'; return; }
+    INVOICES = r.data || [];
+    $('invoicesScope').textContent = (USER.role==='super_admin') ? 'Showing all invoices (Super User view).' : 'Showing invoices you generated.';
+    if(!INVOICES.length){ $('invoicesBody').innerHTML='<div class="empty">No invoices yet. Generate one from the Calculator tab.</div>'; return; }
+    var html='<div class="table-scroll"><table><thead><tr>'
+      +'<th>Invoice No</th><th>Date</th><th>Client</th><th>Client BIN</th><th class="r">Items</th><th class="r">Taxable</th><th class="r">SD</th><th class="r">VAT</th><th class="r">VDS</th><th class="r">TDS</th><th class="r">Net payable</th><th>Action</th>'
+      +'</tr></thead><tbody>';
+    INVOICES.forEach(function(row, idx){
+      var ds='';
+      try{ ds=new Date(row.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ ds=esc(row.created_at); }
+      html+='<tr><td><b>'+esc(row.invoice_no)+'</b></td>'
+        +'<td>'+ds+'</td>'
+        +'<td>'+esc(row.client_name||'-')+'</td>'
+        +'<td class="muted">'+esc(row.client_bin||'-')+'</td>'
+        +'<td class="r">'+esc(row.item_count!=null?row.item_count:'-')+'</td>'
+        +'<td class="r">'+money(row.total_taxable)+'</td>'
+        +'<td class="r">'+money(row.total_sd)+'</td>'
+        +'<td class="r">'+money(row.total_vat)+'</td>'
+        +'<td class="r">'+money(row.vds)+'</td>'
+        +'<td class="r">'+money(row.tds)+'</td>'
+        +'<td class="r"><b>'+money(row.net_payable)+'</b></td>'
+        +'<td><button class="btn-link" data-reprint="'+idx+'" type="button">Reprint</button></td></tr>';
+    });
+    html+='</tbody></table></div>';
+    $('invoicesBody').innerHTML=html;
+  }catch(e){ $('invoicesBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; }
+}
+
+/* reprint a stored invoice from its saved JSON */
+async function reprintInvoice(row){
+  var lines = (row.items||[]).map(function(l){
+    return { description:l.desc, unit:l.unit, quantity:l.qty, amount:l.amount,
+             sd:l.sd, sdRate:l.sdRate, vat:l.vat, vatRate:l.vatRate, total:l.total };
+  });
+  var c = {
+    lines:lines, totalAmount:Number(row.total_taxable)||0, totalSd:Number(row.total_sd)||0,
+    totalVat:Number(row.total_vat)||0, totalVds:Number(row.vds)||0, totalTds:Number(row.tds)||0,
+    gross:Number(row.gross)||0, net:Number(row.net_payable)||0
+  };
+  var useLogo = !!(PROFILE && PROFILE.logoPath);
+  var logoUrl = useLogo ? await logoSignedUrl(PROFILE.logoPath) : '';
+  var m = {
+    date: row.created_at ? new Date(row.created_at) : new Date(),
+    supplier:supplierForPrint(), user:{ company:USER.company, name:USER.name },
+    useLogo:useLogo, logoUrl:logoUrl, invNo:row.invoice_no,
+    client:row.client_name||'', clientAddr:row.client_address||'', clientBIN:row.client_bin||'', clientTIN:row.client_tin||'',
+    vdsRef:row.vds_reference||'', tdsSection:row.tds_section||'', tdsRef:row.tds_reference||''
+  };
+  openPrint(buildInvoiceHtml(m, c));
+}
+
+$('invoicesBody').addEventListener('click', function(e){
+  var t=e.target, idx=t.getAttribute('data-reprint'); if(idx===null) return;
+  var row=INVOICES[Number(idx)]; if(row) reprintInvoice(row);
+});
+$('btnRefreshInvoices').addEventListener('click', loadInvoices);
+
+/* ============================================================
+   Users (super admin)
+   ============================================================ */
+async function loadUsers(){
+  $('usersBody').innerHTML='<div class="empty">Loading…</div>';
+  try{
+    var r = await sb.from('profiles').select('*').order('created_at',{ascending:false});
+    if(r.error){ $('usersBody').innerHTML='<div class="empty">'+esc(r.error.message)+'</div>'; return; }
+    var u=r.data||[];
+    if(!u.length){ $('usersBody').innerHTML='<div class="empty">No users yet.</div>'; return; }
+    var html='<div class="table-scroll"><table><thead><tr>'
+      +'<th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Industry</th><th>Designation</th><th>Role</th><th>Status</th>'
+      +'</tr></thead><tbody>';
+    u.forEach(function(row){
+      var role=(row.role==='super_admin')?'<span class="pill y">Super User</span>':'<span class="pill n">Participant</span>';
+      html+='<tr><td><b>'+esc(row.full_name)+'</b></td>'
+        +'<td>'+esc(row.company)+'</td>'
+        +'<td>'+esc(row.email)+'</td>'
+        +'<td>'+esc(row.phone)+'</td>'
+        +'<td>'+esc(row.industry)+'</td>'
+        +'<td>'+esc(row.designation)+'</td>'
+        +'<td>'+role+'</td>'
+        +'<td>'+esc(row.status)+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+    $('usersBody').innerHTML=html;
+  }catch(e){ $('usersBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; }
+}
+$('btnRefreshUsers').addEventListener('click', loadUsers);
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+function switchTab(name){
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(x){
+    x.classList.toggle('active', x.dataset.tab===name);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tab-panel'), function(p){p.classList.add('hidden');});
+  var panel=$('panel-'+name);
+  if(panel) panel.classList.remove('hidden');
+  if(name==='invoices') loadInvoices();
+  if(name==='users') loadUsers();
+  if(name==='calc') loadClients();
+  if(name==='settings'){ clearAlert('pwErr'); clearAlert('pwOk'); }
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
+  t.addEventListener('click', function(){ switchTab(t.dataset.tab); });
+});
+$('tdsSearch').addEventListener('input', function(){ filterTable('tdsTable', this.value); });
+$('vdsSearch').addEventListener('input', function(){ filterTable('vdsTable', this.value); filterTable('goodsTable', this.value); });
+
+/* profile + logo wiring */
+$('logoFile').addEventListener('change', function(){
+  var f=this.files && this.files[0]; if(!f) return;
+  if(f.size > 1.5*1024*1024){ alertBox('profErr','That logo is larger than 1.5 MB. Please use a smaller image.'); this.value=''; return; }
+  var reader=new FileReader();
+  reader.onload=function(){ LOGO_DATA=reader.result; LOGO_STATE='new'; showLogoImage(reader.result); clearAlert('profErr'); };
+  reader.readAsDataURL(f);
+});
+$('logoRemove').addEventListener('click', function(){
+  LOGO_STATE='remove'; LOGO_DATA=''; $('logoFile').value=''; showLogoPlaceholder(false);
+});
+$('btnSaveProfile').addEventListener('click', saveProfile);
+$('goProfile').addEventListener('click', function(){ switchTab('profile'); });
+
+/* ============================================================
+   Settings: change password
+   ============================================================ */
+async function changePassword(){
+  clearAlert('pwErr'); clearAlert('pwOk');
+  var cur=$('pwCurrent').value, nw=$('pwNew').value, cf=$('pwConfirm').value;
+  if(!cur){ alertBox('pwErr','Enter your current password.'); return; }
+  if(nw.length < 8){ alertBox('pwErr','New password must be at least 8 characters.'); return; }
+  if(nw !== cf){ alertBox('pwErr','The new passwords do not match.'); return; }
+  var btn=$('btnChangePw'); busy(btn,true,'Updating…');
+  try{
+    // verify the current password by re-authenticating, then update
+    var chk = await sb.auth.signInWithPassword({ email: USER.email, password: cur });
+    if(chk.error){ busy(btn,false); alertBox('pwErr','Your current password is incorrect.'); return; }
+    var up = await sb.auth.updateUser({ password: nw });
+    if(up.error){ busy(btn,false); alertBox('pwErr', up.error.message); return; }
+    busy(btn,false);
+    $('pwCurrent').value=''; $('pwNew').value=''; $('pwConfirm').value='';
+    alertBox('pwOk','Your password has been updated.', 'ok');
+  }catch(e){ busy(btn,false); alertBox('pwErr', e.message); }
+}
+$('btnChangePw').addEventListener('click', changePassword);
+
+/* ============================================================
+   Auth: register / login / forgot / reset / logout
+   ============================================================ */
+$('btnRegister').addEventListener('click', async function(){
+  clearAlert('regErr'); clearAlert('regOk');
+  var name=$('regName').value.trim();
+  var company=$('regCompany').value.trim();
+  var email=$('regEmail').value.trim();
+  var phone=$('regPhone').value.trim();
+  var industry=$('regIndustry').value.trim();
+  var designation=$('regDesignation').value.trim();
+  var p1=$('regPass1').value, p2=$('regPass2').value;
+  if(!name){ alertBox('regErr','Please enter your full name.'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alertBox('regErr','Please enter a valid email address.'); return; }
+  if(p1.length<8){ alertBox('regErr','Password must be at least 8 characters.'); return; }
+  if(p1!==p2){ alertBox('regErr','The two passwords do not match.'); return; }
+  var btn=this; busy(btn,true,'Creating…');
+  try{
+    var r = await sb.auth.signUp({
+      email: email, password: p1,
+      options: { data: { full_name:name, company:company, phone:phone, industry:industry, designation:designation },
+                 emailRedirectTo: window.location.href }
+    });
+    busy(btn,false);
+    if(r.error){ alertBox('regErr', r.error.message); return; }
+    if(r.data && r.data.session){
+      // email confirmation disabled — straight into the app
+      enterApp();
+    } else {
+      alertBox('regOk','Account created. Please check your email to confirm your address, then sign in.', 'ok');
+      $('loginEmail').value = email;
+      setTimeout(function(){ gotoScreen('screen-login'); alertBox('loginInfo','Confirm your email, then sign in here.', 'info'); }, 1500);
+    }
+  }catch(e){ busy(btn,false); alertBox('regErr', e.message); }
+});
+
+$('btnLogin').addEventListener('click', async function(){
+  clearAlert('loginErr');
+  var email=$('loginEmail').value.trim(), pass=$('loginPass').value;
+  if(!email||!pass){ alertBox('loginErr','Enter your email and password.'); return; }
+  var btn=this; busy(btn,true,'Signing in…');
+  try{
+    var r = await sb.auth.signInWithPassword({ email:email, password:pass });
+    busy(btn,false);
+    if(r.error){ alertBox('loginErr', r.error.message); return; }
+    enterApp();
+  }catch(e){ busy(btn,false); alertBox('loginErr', e.message); }
+});
+
+$('btnForgot').addEventListener('click', async function(){
+  clearAlert('loginErr'); clearAlert('loginInfo');
+  var email=$('loginEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alertBox('loginErr','Enter your email above first, then tap Forgot password.'); return; }
+  var btn=this; busy(btn,true,'Sending…');
+  try{
+    var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+    busy(btn,false);
+    if(r.error){ alertBox('loginErr', r.error.message); return; }
+    alertBox('loginInfo','We emailed you a password reset link. Open it on this device to set a new password.', 'info');
+  }catch(e){ busy(btn,false); alertBox('loginErr', e.message); }
+});
+
+$('btnResetPass').addEventListener('click', async function(){
+  clearAlert('rsErr');
+  var p1=$('rsPass1').value, p2=$('rsPass2').value;
+  if(p1.length<8){ alertBox('rsErr','Password must be at least 8 characters.'); return; }
+  if(p1!==p2){ alertBox('rsErr','The two passwords do not match.'); return; }
+  var btn=this; busy(btn,true,'Saving…');
+  try{
+    var up = await sb.auth.updateUser({ password:p1 });
+    busy(btn,false);
+    if(up.error){ alertBox('rsErr', up.error.message); return; }
+    enterApp();
+  }catch(e){ busy(btn,false); alertBox('rsErr', e.message); }
+});
+
+$('goLoginFromReg').addEventListener('click', function(){ clearAlert('loginErr'); gotoScreen('screen-login'); });
+$('goRegister').addEventListener('click', function(){ clearAlert('regErr'); gotoScreen('screen-register'); });
+
+$('btnLogout').addEventListener('click', async function(){
+  try{ await sb.auth.signOut(); }catch(e){}
+  USER=null; APP_READY=false;
+  $('userChip').classList.add('hidden');
+  gotoScreen('screen-login');
+});
+
+/* ============================================================
+   Enter app  (reads role from profiles, loads everything)
+   ============================================================ */
+async function enterApp(){
+  if(APP_READY) return;
+  try{
+    var ures = await sb.auth.getUser();
+    var user = ures.data ? ures.data.user : null;
+    if(!user){ gotoScreen('screen-login'); return; }
+    var meta = user.user_metadata || {};
+    var role='participant', name=meta.full_name||user.email, company=meta.company||'';
+    try{
+      var pr = await sb.from('profiles').select('full_name,company,role').eq('id', user.id).maybeSingle();
+      if(pr.data){ role=pr.data.role||'participant'; name=pr.data.full_name||name; company=pr.data.company||company; }
+    }catch(e){}
+    USER = { id:user.id, email:user.email, name:name, company:company, role:role };
+    APP_READY = true;
+
+    $('ucName').textContent = USER.name || USER.email;
+    $('ucRole').textContent = (USER.role==='super_admin') ? 'Super User' : 'Participant';
+    $('userChip').classList.remove('hidden');
+    if(USER.role==='super_admin'){ $('tabUsers').classList.remove('hidden'); }
+    else { $('tabUsers').classList.add('hidden'); }
+    $('vFirm').textContent = company || 'Your company';
+
+    gotoScreen('screen-app');
+    switchTab('calc');
+    await loadRates();
+    await loadProfile();
+    await loadClients();
+  }catch(e){
+    alertBox('loginErr', e.message || 'Could not load your session.');
+    gotoScreen('screen-login');
+  }
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+$('tbFirm').textContent = FIRM.split(',')[0];
+$('tbApp').textContent = APP_NAME;
+$('vFirm').textContent = FIRM;
+$('footUrl').href = DEVELOPER_URL;
+$('footUrl').textContent = DEVELOPER_URL.replace(/^https?:\/\//,'').replace(/\/$/,'');
+
+(async function init(){
+  if(!CONFIGURED){
+    gotoScreen('screen-login');
+    alertBox('loginErr','This page is not yet connected to Supabase. Open the file and paste your Project URL and anon public key into SUPABASE_URL and SUPABASE_ANON_KEY near the top of the script, then reload.');
+    $('btnLogin').disabled = true;
+    return;
+  }
+
+  // react to password-recovery links and auth changes
+  sb.auth.onAuthStateChange(function(event, session){
+    if(event==='PASSWORD_RECOVERY'){
+      APP_READY=false;
+      gotoScreen('screen-reset');
+    }
+  });
+
+  try{
+    var s = await sb.auth.getSession();
+    var hash = window.location.hash || '';
+    if(hash.indexOf('type=recovery')>=0){
+      gotoScreen('screen-reset');
+      return;
+    }
+    if(s.data && s.data.session){ await enterApp(); }
+    else { gotoScreen('screen-login'); }
+  }catch(e){ gotoScreen('screen-login'); }
+})();
+</script>
+</body>
+</html>
